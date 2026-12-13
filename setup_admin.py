@@ -1,0 +1,17 @@
+from pathlib import Path
+
+FILES = {
+    'guestbook/templates/admin/base_site.html': '{% extends "admin/base.html" %}\n{% load static %}\n\n{% block title %}{{ title }} | {{ site_title }}{% endblock %}\n\n{% block extrastyle %}\n{{ block.super }}\n<link rel="stylesheet" href="{% static \'guestbook/admin.css\' %}">\n{% endblock %}\n\n{% block branding %}\n<div id="site-name"><a href="{% url \'admin:index\' %}">🌿 {{ site_header }}</a></div>\n{% endblock %}\n\n{# one calm light theme, so the dark mode toggle is removed #}\n{% block dark-mode-vars %}{% endblock %}\n{% block userlinks %}\n<a href="{% url \'guestbook\' %}">Open guestbook</a> /\n{% if user.has_usable_password %}<a href="{% url \'admin:password_change\' %}">Change password</a> /{% endif %}\n<form id="logout-form" method="post" action="{% url \'admin:logout\' %}">\n    {% csrf_token %}\n    <button type="submit">Log out</button>\n</form>\n{% endblock %}\n',
+    'guestbook/templates/admin/index.html': '{% extends "admin/index.html" %}\n\n{% block content %}\n<div class="welcome">\n    <h2>Every note matters 🌿</h2>\n    <p>Read, search, and tidy up the messages your visitors leave.</p>\n    <a href="{% url \'admin:guestbook_entry_changelist\' %}">View messages</a>\n</div>\n{{ block.super }}\n{% endblock %}\n',
+    'guestbook/static/guestbook/admin.css': ':root, html[data-theme="light"], html[data-theme="dark"] {\n    color-scheme: light;\n    --primary: #9CAF88;\n    --secondary: #56684A;\n    --accent: #F5F3EC;\n    --primary-fg: #FFFDF8;\n    --body-bg: #F5F3EC;\n    --body-fg: #333B30;\n    --body-quiet-color: #676F60;\n    --body-loud-color: #2B3228;\n    --header-bg: #56684A;\n    --header-color: #FFFDF8;\n    --header-branding-color: #FFFDF8;\n    --header-link-color: #FFFDF8;\n    --breadcrumbs-bg: #E5EBDD;\n    --breadcrumbs-fg: #56684A;\n    --breadcrumbs-link-fg: #56684A;\n    --link-fg: #4C6040;\n    --link-hover-color: #9C5642;\n    --link-selected-fg: #56684A;\n    --hairline-color: #E5EBDD;\n    --border-color: #C9D2BE;\n    --darkened-bg: #EEF1E8;\n    --selected-bg: #E5EBDD;\n    --selected-row: #E5EBDD;\n    --button-bg: #56684A;\n    --button-hover-bg: #47573D;\n    --default-button-bg: #56684A;\n    --default-button-hover-bg: #47573D;\n    --object-tools-bg: #7A8B69;\n    --object-tools-hover-bg: #56684A;\n    --delete-button-bg: #9C5642;\n    --delete-button-hover-bg: #7F4434;\n}\n#header a:link, #header a:visited, #logout-form button { color: #FFFDF8; }\n.module h2, .module caption, #changelist-filter h2 {\n    background: #56684A;\n    color: #FFFDF8;\n}\n.module caption a { color: #FFFDF8; }\n.module, #changelist-filter, .submit-row { border-radius: 10px; overflow: hidden; }\n.button, input[type=submit], .object-tools a { border-radius: 8px; }\n.breadcrumbs a, div.breadcrumbs { color: #56684A; }\n.welcome {\n    background: #FFFDF8;\n    border-left: 5px solid #9CAF88;\n    border-radius: 12px;\n    padding: 20px 24px;\n    margin-bottom: 24px;\n}\n.welcome h2 { margin: 0 0 4px; font: 400 1.5rem Georgia, serif; color: #56684A; }\n.welcome a {\n    display: inline-block;\n    padding: 8px 16px;\n    border-radius: 8px;\n    background: #56684A;\n    color: #FFFDF8;\n}\n',
+}
+
+root = Path(__file__).resolve().parent
+if not (root / 'manage.py').exists():
+    raise SystemExit('Put this file in the same folder as manage.py, then run it again.')
+
+for name, text in FILES.items():
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding='utf-8')
+    print('Created', name)
